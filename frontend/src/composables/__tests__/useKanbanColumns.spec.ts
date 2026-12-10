@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useKanbanColumns, COLUMN_PAGE_SIZE, READ_LIST_PAGE_SIZE } from '../useKanbanColumns'
+import { useKanbanColumns, COLUMN_PAGE_SIZE, FINISHED_LIST_PAGE_SIZE } from '../useKanbanColumns'
 import * as booksApi from '../../api/books'
 import type { Book, BookStatus, BookListParams, BookListPaging } from '../../types/book'
 
@@ -83,11 +83,11 @@ describe('useKanbanColumns', () => {
     await reloadAll()
     spy.mockClear()
 
-    await loadMore('want_to_read', READ_LIST_PAGE_SIZE)
+    await loadMore('want_to_read', FINISHED_LIST_PAGE_SIZE)
 
     expect(spy).toHaveBeenCalledWith(
       { status: 'want_to_read' },
-      { offset: COLUMN_PAGE_SIZE, perPage: READ_LIST_PAGE_SIZE },
+      { offset: COLUMN_PAGE_SIZE, perPage: FINISHED_LIST_PAGE_SIZE },
     )
   })
 

@@ -10,13 +10,13 @@ import type { User } from '../types/auth'
 import BoardHeader from './BoardHeader.vue'
 import BoardFilters from './BoardFilters.vue'
 import KanbanColumn from './KanbanColumn.vue'
-import ReadList from './ReadList.vue'
-import ReadSortControl from './ReadSortControl.vue'
+import FinishedList from './FinishedList.vue'
+import FinishedSortControl from './FinishedSortControl.vue'
 import StatsView from './StatsView.vue'
 import BookFormModal from './BookFormModal.vue'
 import AccountModal from './AccountModal.vue'
 import AdminModal from './AdminModal.vue'
-import { useKanbanColumns, READ_LIST_PAGE_SIZE } from '../composables/useKanbanColumns'
+import { useKanbanColumns, FINISHED_LIST_PAGE_SIZE } from '../composables/useKanbanColumns'
 import { useBoardFilters } from '../composables/useBoardFilters'
 import { useBookStats } from '../composables/useBookStats'
 import { useCardMove } from '../composables/useCardMove'
@@ -99,7 +99,7 @@ function onTagsChanged() {
 }
 
 // ---------- 本の一覧（読了本の並び替えは、ボードの読了カラムと読了一覧で共通） ----------
-const readSort = reactive<{ key: BookSortKey; dir: SortDir }>({
+const finishedSort = reactive<{ key: BookSortKey; dir: SortDir }>({
   key: 'finished_on',
   dir: 'desc',
 })
@@ -107,7 +107,7 @@ const readSort = reactive<{ key: BookSortKey; dir: SortDir }>({
 // 各カラムを status ごとにページ取得する（読了カラムはサーバー側で並び替え）
 const { columns, reloadAll, reloadColumn, hasMore, loadMore, findBook, moveBook } =
   useKanbanColumns(activeParams, (status) =>
-    status === 'finished' ? { sort: readSort.key, dir: readSort.dir } : {},
+    status === 'finished' ? { sort: finishedSort.key, dir: finishedSort.dir } : {},
   )
 
 function showLoadError(e: unknown) {
@@ -133,7 +133,7 @@ async function loadBooks(keepLoaded = false) {
     loading.value = false
   }
   // 先頭 20 件に戻したとき（最初の表示・絞り込みの変更）、読了一覧なら 50 件まで足す
-  if (!keepLoaded) fillReadList()
+  if (!keepLoaded) fillFinishedList()
 }
 
 async function onLoadMore(status: BookStatus, pageSize?: number) {
@@ -144,10 +144,10 @@ async function onLoadMore(status: BookStatus, pageSize?: number) {
   }
 }
 
-// 読了一覧では一度に READ_LIST_PAGE_SIZE 件まで出す。ボードで 20 件だけ読み込んでいたら、足りない分を足す
-function fillReadList() {
+// 読了一覧では一度に FINISHED_LIST_PAGE_SIZE 件まで出す。ボードで 20 件だけ読み込んでいたら、足りない分を足す
+function fillFinishedList() {
   if (props.view !== 'finished' || loading.value || error.value) return
-  const shortage = READ_LIST_PAGE_SIZE - columns.finished.items.length
+  const shortage = FINISHED_LIST_PAGE_SIZE - columns.finished.items.length
   if (shortage > 0 && hasMore('finished')) onLoadMore('finished', shortage)
 }
 
@@ -162,16 +162,16 @@ onMounted(() => {
 watch(
   () => props.view,
   () => {
-    fillReadList()
+    fillFinishedList()
     loadStats()
   },
 )
 
 // 並びはサーバー側で決まるので、変更したら読了カラムを先頭から取り直す（読了一覧なら 50 件まで）
-watch(readSort, async () => {
+watch(finishedSort, async () => {
   try {
     await reloadColumn('finished')
-    fillReadList()
+    fillFinishedList()
   } catch (e) {
     showLoadError(e)
   }
@@ -270,7 +270,7 @@ function onBookDeleted() {
     />
 
     <main v-else-if="view === 'finished'">
-      <ReadList
+      <FinishedList
         :items="columns.finished.items"
         :total="columns.finished.total"
         :has-more="hasMore('finished')"
@@ -278,12 +278,12 @@ function onBookDeleted() {
         :filtered="filtered"
         :stats="stats"
         @open="openEdit"
-        @load-more="onLoadMore('finished', READ_LIST_PAGE_SIZE)"
+        @load-more="onLoadMore('finished', FINISHED_LIST_PAGE_SIZE)"
       >
         <template #header-actions>
-          <ReadSortControl v-model:sort-key="readSort.key" v-model:dir="readSort.dir" />
+          <FinishedSortControl v-model:sort-key="finishedSort.key" v-model:dir="finishedSort.dir" />
         </template>
-      </ReadList>
+      </FinishedList>
     </main>
 
     <main v-else class="board">
@@ -308,7 +308,7 @@ function onBookDeleted() {
         @load-more="onLoadMore(status)"
       >
         <template v-if="status === 'finished'" #header-actions>
-          <ReadSortControl v-model:sort-key="readSort.key" v-model:dir="readSort.dir" />
+          <FinishedSortControl v-model:sort-key="finishedSort.key" v-model:dir="finishedSort.dir" />
         </template>
       </KanbanColumn>
     </main>

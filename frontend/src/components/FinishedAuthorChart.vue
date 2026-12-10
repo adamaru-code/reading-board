@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 // 選んだ年によく読んだ著者の横棒グラフ（上位 5 人。並びはサーバーが決める：冊数の多い順、同じなら名前順）。
-// 見た目はジャンル別（ReadGenreChart.vue）と同じ「名前｜棒｜冊数」。棒の長さはいちばん多い人を 100% にした割合。
+// 見た目はジャンル別（FinishedGenreChart.vue）と同じ「名前｜棒｜冊数」。棒の長さはいちばん多い人を 100% にした割合。
 // 色は月ごとのグラフと同じ読了の緑（#376）
 const props = defineProps<{
   authors: { author: string; count: number }[]
@@ -81,7 +81,7 @@ const rows = computed(() => {
 .bar {
   display: block;
   height: 100%;
-  background: var(--col-read);
+  background: var(--col-finished);
   border-radius: 0 3px 3px 0;
 }
 .count {

@@ -136,7 +136,7 @@ onMounted(loadCount)
   margin: 10px 0 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--col-read-strong);
+  color: var(--col-finished-strong);
 }
 .stop-message {
   margin: 8px 0 0;

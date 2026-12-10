@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import ReadList from '../ReadList.vue'
+import FinishedList from '../FinishedList.vue'
 import { describedText } from './describedText'
 import type { Book } from '../../types/book'
 
@@ -29,12 +29,12 @@ function makeBook(id: number, overrides: Partial<Book> = {}): Book {
 }
 
 function mountList(items: Book[], total = items.length, hasMore = false) {
-  return mount(ReadList, { props: { items, total, hasMore, loadingMore: false } })
+  return mount(FinishedList, { props: { items, total, hasMore, loadingMore: false } })
 }
 
-describe('ReadList（読了一覧）', () => {
+describe('FinishedList（読了一覧）', () => {
   it('見出しの横に今年・今月の読了冊数を出し、stats が無ければ出さない', () => {
-    const withStats = mount(ReadList, {
+    const withStats = mount(FinishedList, {
       props: {
         items: [],
         total: 0,
@@ -170,7 +170,7 @@ describe('ReadList（読了一覧）', () => {
     expect(wrapper.find('.list-empty').text()).toBe('まだありません')
     expect(wrapper.find('.row-head').exists()).toBe(false)
 
-    const filtered = mount(ReadList, {
+    const filtered = mount(FinishedList, {
       props: { items: [], total: 0, hasMore: false, loadingMore: false, filtered: true },
     })
     expect(filtered.find('.list-empty').text()).toBe('当てはまる本はありません')

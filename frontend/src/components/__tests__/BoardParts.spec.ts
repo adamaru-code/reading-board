@@ -359,7 +359,7 @@ describe('KanbanColumn', () => {
 })
 
 describe('BookCard', () => {
-  const readBook = (duration: number): Book => ({
+  const finishedBook = (duration: number): Book => ({
     ...makeBook(1, '読了した本'),
     status: 'finished',
     started_on: '2026-09-20',
@@ -393,12 +393,12 @@ describe('BookCard', () => {
 
   it('読了までの日数を「N日で読了」、開始日と読了日が同じなら「当日に読了」と出す', () => {
     expect(
-      mount(BookCard, { props: { book: readBook(10) } })
+      mount(BookCard, { props: { book: finishedBook(10) } })
         .find('.duration')
         .text(),
     ).toBe('10日で読了')
     expect(
-      mount(BookCard, { props: { book: readBook(0) } })
+      mount(BookCard, { props: { book: finishedBook(0) } })
         .find('.duration')
         .text(),
     ).toBe('当日に読了')

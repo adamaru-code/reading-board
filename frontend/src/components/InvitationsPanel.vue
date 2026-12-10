@@ -185,7 +185,7 @@ async function onDelete(invitation: Invitation) {
 }
 .status-used {
   background: #dcfff1;
-  color: var(--col-read);
+  color: var(--col-finished);
 }
 .invitation-meta {
   margin: 4px 0 0;

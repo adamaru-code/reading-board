@@ -65,7 +65,7 @@ describe('App（画面の切り替え）', () => {
   it('「読了一覧」で /finished に切り替わり、読了本を 50 件まで読み込む。「ボード」で戻る', async () => {
     vi.spyOn(sessionApi, 'fetchCurrentUser').mockResolvedValue(owner)
     // 読了は 70 冊（1 回の取得で頼まれた件数だけ返す）。ほかのカラムは空
-    const readBooks = Array.from({ length: 70 }, (_, i) => ({
+    const finishedBooks = Array.from({ length: 70 }, (_, i) => ({
       id: i + 1,
       title: `読了本${i + 1}`,
       author: null,
@@ -90,7 +90,7 @@ describe('App（画面の切り替え）', () => {
       const offset = paging?.offset ?? 0
       const perPage = paging?.perPage ?? 100
       return {
-        items: readBooks.slice(offset, offset + perPage),
+        items: finishedBooks.slice(offset, offset + perPage),
         pagination: { page: 1, per_page: perPage, total: 70, total_pages: 1 },
       } as never
     })

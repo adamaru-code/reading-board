@@ -166,8 +166,8 @@ function onDrop(event: DragEvent) {
   --col-badge: var(--col-reading-strong);
 }
 .column[data-status='finished'] {
-  --col-accent: var(--col-read);
-  --col-badge: var(--col-read-strong);
+  --col-accent: var(--col-finished);
+  --col-badge: var(--col-finished-strong);
 }
 
 .column-header {

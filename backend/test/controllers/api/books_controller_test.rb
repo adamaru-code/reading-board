@@ -458,7 +458,7 @@ module Api
     end
 
     # 読了カラムの並び替え用に、状態へ入った日を指定して作る
-    def create_read_book(title, started:, finished:, rating: nil)
+    def create_finished_book_with_dates(title, started:, finished:, rating: nil)
       book = @owner.books.create!(title: title, status: :finished, rating: rating)
       book.status_events.delete_all
       book.status_events.create!(status: :reading, occurred_on: started) if started
@@ -468,18 +468,18 @@ module Api
 
     test "index は sort=finished_on&dir=desc で読了日の新しい順（値なしは末尾）" do
       Book.delete_all
-      old = create_read_book("古い", started: nil, finished: Date.new(2026, 1, 1))
-      none = create_read_book("日付なし", started: nil, finished: nil)
-      recent = create_read_book("新しい", started: nil, finished: Date.new(2026, 5, 1))
+      old = create_finished_book_with_dates("古い", started: nil, finished: Date.new(2026, 1, 1))
+      none = create_finished_book_with_dates("日付なし", started: nil, finished: nil)
+      recent = create_finished_book_with_dates("新しい", started: nil, finished: Date.new(2026, 5, 1))
       get api_books_url, params: { status: "finished", sort: "finished_on", dir: "desc" }
       assert_equal [ recent.id, old.id, none.id ], JSON.parse(response.body)["items"].map { |x| x["id"] }
     end
 
     test "index は sort=rating（昇順）と sort=duration_days で並ぶ" do
       Book.delete_all
-      long = create_read_book("長い", started: Date.new(2026, 1, 1), finished: Date.new(2026, 1, 31), rating: 5)
-      short = create_read_book("短い", started: Date.new(2026, 2, 1), finished: Date.new(2026, 2, 3), rating: 2)
-      unrated = create_read_book("未評価", started: nil, finished: Date.new(2026, 3, 1))
+      long = create_finished_book_with_dates("長い", started: Date.new(2026, 1, 1), finished: Date.new(2026, 1, 31), rating: 5)
+      short = create_finished_book_with_dates("短い", started: Date.new(2026, 2, 1), finished: Date.new(2026, 2, 3), rating: 2)
+      unrated = create_finished_book_with_dates("未評価", started: nil, finished: Date.new(2026, 3, 1))
 
       get api_books_url, params: { sort: "rating", dir: "asc" }
       assert_equal [ short.id, long.id, unrated.id ], JSON.parse(response.body)["items"].map { |x| x["id"] }
@@ -491,9 +491,9 @@ module Api
     test "index の sort は同値をタイトル順に並べ、手動順（position）を混ぜない" do
       Book.delete_all
       same_day = Date.new(2026, 9, 23)
-      c = create_read_book("う", started: nil, finished: same_day)
-      a = create_read_book("あ", started: nil, finished: same_day)
-      b = create_read_book("い", started: nil, finished: same_day)
+      c = create_finished_book_with_dates("う", started: nil, finished: same_day)
+      a = create_finished_book_with_dates("あ", started: nil, finished: same_day)
+      b = create_finished_book_with_dates("い", started: nil, finished: same_day)
       c.update!(position: 0)
       a.update!(position: 2)
       b.update!(position: 1)

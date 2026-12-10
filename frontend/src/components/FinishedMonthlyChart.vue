@@ -119,11 +119,11 @@ function previousOf(i: number) {
 .bar {
   width: 100%;
   max-width: 28px;
-  background: var(--col-read);
+  background: var(--col-finished);
   border-radius: 3px 3px 0 0;
 }
 .month.current .bar.now {
-  background: var(--col-read-strong);
+  background: var(--col-finished-strong);
 }
 /* まだ来ていない月は棒を出さない（横軸の線だけ） */
 .month.future .bar.now {
@@ -155,7 +155,7 @@ function previousOf(i: number) {
   margin-right: 3px;
   border-radius: 2px;
   vertical-align: -1px;
-  background: var(--col-read);
+  background: var(--col-finished);
 }
 .swatch.previous {
   background: var(--star-empty);
@@ -168,7 +168,7 @@ function previousOf(i: number) {
   white-space: nowrap;
 }
 .month.current .month-label {
-  color: var(--col-read-strong);
+  color: var(--col-finished-strong);
   font-weight: 700;
 }
 @media (max-width: 640px) {
