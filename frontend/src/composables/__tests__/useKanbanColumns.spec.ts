@@ -28,7 +28,7 @@ beforeEach(() => {
   server = {
     want_to_read: range(1, 25, 'want_to_read'),
     reading: range(101, 3, 'reading'),
-    read: [],
+    finished: [],
   }
 })
 
@@ -53,13 +53,13 @@ describe('useKanbanColumns', () => {
     const spy = fakeListBooks()
     const { reloadColumn } = useKanbanColumns(
       () => ({}),
-      (status) => (status === 'read' ? { sort: 'rating', dir: 'desc' } : {}),
+      (status) => (status === 'finished' ? { sort: 'rating', dir: 'desc' } : {}),
     )
 
-    await reloadColumn('read')
+    await reloadColumn('finished')
 
     expect(spy).toHaveBeenCalledWith(
-      { status: 'read' },
+      { status: 'finished' },
       { offset: 0, perPage: COLUMN_PAGE_SIZE, sort: 'rating', dir: 'desc' },
     )
   })

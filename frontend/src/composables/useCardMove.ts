@@ -87,7 +87,9 @@ export function useCardMove(deps: CardMoveDeps) {
     await nextTick()
     document.querySelector<HTMLElement>(`.card[data-book-id="${book.id}"]`)?.focus()
     const position =
-      target.status === 'read' ? '' : ` の ${columns[target.status].items.indexOf(book) + 1} 番目`
+      target.status === 'finished'
+        ? ''
+        : ` の ${columns[target.status].items.indexOf(book) + 1} 番目`
     announce(`「${book.title}」を ${STATUS_LABELS[target.status]}${position}に移しました`)
   }
 
@@ -108,7 +110,7 @@ export function useCardMove(deps: CardMoveDeps) {
     const id = book.id
     const statusChanged = book.status !== status
     // 読了カラムはキー（読了日など）で並べるため手動並び替えの対象外
-    const sortedByKey = status === 'read'
+    const sortedByKey = status === 'finished'
     if (sortedByKey && !statusChanged) return false
 
     // 楽観的更新：カードを移して status と position をローカルに反映（失敗時はサーバーから再取得）。

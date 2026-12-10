@@ -33,7 +33,7 @@ describe('keyboardMoveTarget（行き先）', () => {
   })
 
   it('読了の段は読了日などの順で並ぶので、▲▼ では動かさない', () => {
-    expect(keyboardMoveTarget('read', 1, 3, 'up')).toEqual({
+    expect(keyboardMoveTarget('finished', 1, 3, 'up')).toEqual({
       blocked: '読了の段は読了日などの順で並ぶため、並び替えできません',
     })
   })
@@ -43,12 +43,12 @@ describe('keyboardMoveTarget（行き先）', () => {
       status: 'reading',
       index: 0,
     })
-    expect(keyboardMoveTarget('reading', 0, 1, 'right')).toEqual({ status: 'read', index: 0 })
-    expect(keyboardMoveTarget('read', 0, 1, 'left')).toEqual({ status: 'reading', index: 0 })
+    expect(keyboardMoveTarget('reading', 0, 1, 'right')).toEqual({ status: 'finished', index: 0 })
+    expect(keyboardMoveTarget('finished', 0, 1, 'left')).toEqual({ status: 'reading', index: 0 })
     expect(keyboardMoveTarget('want_to_read', 0, 1, 'left')).toEqual({
       blocked: 'これより左に段はありません',
     })
-    expect(keyboardMoveTarget('read', 0, 1, 'right')).toEqual({
+    expect(keyboardMoveTarget('finished', 0, 1, 'right')).toEqual({
       blocked: 'これより右に段はありません',
     })
   })

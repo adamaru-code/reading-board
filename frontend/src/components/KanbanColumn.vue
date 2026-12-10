@@ -129,7 +129,7 @@ function onDrop(event: DragEvent) {
         @keydown="onCardKeydown($event, book)"
       />
       <span :id="moveHintId" hidden>{{
-        status === 'read'
+        status === 'finished'
           ? 'Option と左右の矢印キーで段を移動できます'
           : 'Option と矢印キーで移動できます'
       }}</span>
@@ -165,7 +165,7 @@ function onDrop(event: DragEvent) {
   --col-accent: var(--col-reading);
   --col-badge: var(--col-reading-strong);
 }
-.column[data-status='read'] {
+.column[data-status='finished'] {
   --col-accent: var(--col-read);
   --col-badge: var(--col-read-strong);
 }

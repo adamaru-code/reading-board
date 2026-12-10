@@ -34,14 +34,21 @@ describe('router（画面の切り替え）', () => {
     expect((await open('/')).name).toBe('login')
   })
 
-  it('読了一覧（/read）はログイン必須で、ボードと同じ部品に view=read を渡す', async () => {
+  it('読了一覧（/finished）はログイン必須で、ボードと同じ部品に view=finished を渡す', async () => {
     loggedOut()
-    expect((await open('/read')).name).toBe('login')
+    expect((await open('/finished')).name).toBe('login')
     resetAuthForTest()
     loggedIn()
-    const read = await open('/read')
-    expect(read.name).toBe('read')
-    expect(read.matched[0].props).toEqual({ default: { view: 'read' } })
+    const finished = await open('/finished')
+    expect(finished.name).toBe('finished')
+    expect(finished.matched[0].props).toEqual({ default: { view: 'finished' } })
+  })
+
+  it('今までの読了一覧の URL /read は /finished へ移る', async () => {
+    loggedIn()
+    const route = await open('/read')
+    expect(route.name).toBe('finished')
+    expect(route.path).toBe('/finished')
   })
 
   it('統計（/stats）はログイン必須で、ボードと同じ部品に view=stats を渡す', async () => {

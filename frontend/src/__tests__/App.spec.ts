@@ -62,14 +62,14 @@ describe('App（画面の切り替え）', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 
-  it('「読了一覧」で /read に切り替わり、読了本を 50 件まで読み込む。「ボード」で戻る', async () => {
+  it('「読了一覧」で /finished に切り替わり、読了本を 50 件まで読み込む。「ボード」で戻る', async () => {
     vi.spyOn(sessionApi, 'fetchCurrentUser').mockResolvedValue(owner)
     // 読了は 70 冊（1 回の取得で頼まれた件数だけ返す）。ほかのカラムは空
     const readBooks = Array.from({ length: 70 }, (_, i) => ({
       id: i + 1,
       title: `読了本${i + 1}`,
       author: null,
-      status: 'read',
+      status: 'finished',
       genre: 'other',
       media_type: 'book',
       rating: null,
@@ -86,7 +86,7 @@ describe('App（画面の切り替え）', () => {
       updated_at: '2026-09-01T00:00:00Z',
     }))
     const listSpy = vi.spyOn(booksApi, 'listBooks').mockImplementation(async (params, paging) => {
-      if (params?.status !== 'read') return emptyPage as never
+      if (params?.status !== 'finished') return emptyPage as never
       const offset = paging?.offset ?? 0
       const perPage = paging?.perPage ?? 100
       return {
@@ -101,9 +101,9 @@ describe('App（画面の切り替え）', () => {
     await link('読了一覧').trigger('click')
     await flushPromises()
 
-    expect(router.currentRoute.value.name).toBe('read')
+    expect(router.currentRoute.value.name).toBe('finished')
     expect(listSpy).toHaveBeenLastCalledWith(
-      { status: 'read' },
+      { status: 'finished' },
       { offset: 20, perPage: 30, sort: 'finished_on', dir: 'desc' },
     )
     expect(wrapper.findAll('.row')).toHaveLength(50)

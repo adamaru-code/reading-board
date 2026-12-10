@@ -12,8 +12,8 @@ function mockFetch(status: number, body?: unknown) {
 describe('request', () => {
   it('/api を基点にし、空のクエリ値は除外する', async () => {
     const fetchMock = mockFetch(200, [])
-    await request('/books', { query: { status: 'read', genre: undefined, author: '' } })
-    expect(fetchMock).toHaveBeenCalledWith('/api/books?status=read', expect.anything())
+    await request('/books', { query: { status: 'finished', genre: undefined, author: '' } })
+    expect(fetchMock).toHaveBeenCalledWith('/api/books?status=finished', expect.anything())
   })
 
   it('body を JSON 化して Content-Type を付ける', async () => {

@@ -5,7 +5,7 @@ import type { BoardView } from '../types/view'
 
 // ボード上部のヘッダ：タイトル・「＋ 本を追加」・画面の切り替え（ボード｜読了一覧｜統計）・アカウントまわりのボタン。
 // 絞り込み（BoardFilters）は親がスロットに入れる。ボタンは押されたことを親に伝えるだけ。
-// 切り替えは URL（/・/read・/stats）を移るリンクで、view（今の画面）の方を強調する。
+// 切り替えは URL（/・/finished・/stats）を移るリンクで、view（今の画面）の方を強調する。
 // スマホの幅（640px 以下）では「タイトル・＋ 追加・絞り込み ▼」の 1 行だけを画面の上に固定し、絞り込みは押すと開く
 // （2026-10-29、ヘッダが画面の上半分を占めていたため。見本 3 案から選んだ）。activeFilters：使っている絞り込みの数
 const props = withDefaults(defineProps<{ user: User; view: BoardView; activeFilters?: number }>(), {
@@ -56,10 +56,10 @@ const filtersId = useId()
           ボード
         </RouterLink>
         <RouterLink
-          :to="{ name: 'read' }"
+          :to="{ name: 'finished' }"
           class="to-read"
-          :class="{ current: view === 'read' }"
-          :aria-current="view === 'read' ? 'page' : undefined"
+          :class="{ current: view === 'finished' }"
+          :aria-current="view === 'finished' ? 'page' : undefined"
         >
           読了一覧
         </RouterLink>

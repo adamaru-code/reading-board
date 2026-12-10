@@ -5,19 +5,19 @@ import { createBook, deleteAllBooks, uniqueTitle } from './support'
 const titlesIn = (page: Page, status: string) =>
   page.locator(`section[data-status="${status}"] .card-title`)
 
-let want: string, reading: string, read1: string, read2: string
+let want: string, reading: string, finished1: string, finished2: string
 
 // 毎回、読みたい 1 冊・読書中 1 冊・読了 2 冊（どれも今日読了）だけがある状態から始める
 test.beforeEach(async ({ page }) => {
   await deleteAllBooks(page.request)
   want = uniqueTitle('E2E-いぬ')
   reading = uniqueTitle('E2E-ねこ')
-  read1 = uniqueTitle('E2E-読了1')
-  read2 = uniqueTitle('E2E-読了2')
+  finished1 = uniqueTitle('E2E-読了1')
+  finished2 = uniqueTitle('E2E-読了2')
   await createBook(page.request, { title: want })
   await createBook(page.request, { title: reading, status: 'reading' })
-  await createBook(page.request, { title: read1, author: 'E2E 著者', status: 'read' })
-  await createBook(page.request, { title: read2, author: 'E2E 著者', status: 'read' })
+  await createBook(page.request, { title: finished1, author: 'E2E 著者', status: 'finished' })
+  await createBook(page.request, { title: finished2, author: 'E2E 著者', status: 'finished' })
 })
 
 test('キーワードで絞り込むと当てはまる本だけが残り、「✕ クリア」で戻る', async ({ page }) => {
@@ -36,19 +36,19 @@ test('キーワードで絞り込むと当てはまる本だけが残り、「�
     '',
   )
   await expect(titlesIn(page, 'want_to_read')).toHaveText([want])
-  await expect(titlesIn(page, 'read')).toHaveCount(2)
+  await expect(titlesIn(page, 'finished')).toHaveCount(2)
 })
 
 test('読了一覧に読了の本が並び、今年・今月の読了冊数が出る', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: '読了一覧' }).click()
-  await expect(page).toHaveURL('/read')
+  await expect(page).toHaveURL('/finished')
 
   // 同じ日に読了した本の並び順には頼らず、2 冊とも出ていることを確かめる
   const list = page.getByRole('region', { name: '読了' })
   await expect(list.locator('.row-title')).toHaveCount(2)
-  await expect(list).toContainText(read1)
-  await expect(list).toContainText(read2)
+  await expect(list).toContainText(finished1)
+  await expect(list).toContainText(finished2)
   await expect(list).toContainText('今年 2 冊・今月 2 冊')
 })
 
