@@ -1,15 +1,15 @@
 // 書籍の型定義。バックエンド Api::BooksController の JSON 契約に一致させる。
 
 // カンバンのカラムに対応する状態（Rails 側 enum のキー文字列）
-export type BookStatus = 'want_to_read' | 'reading' | 'read'
+export type BookStatus = 'want_to_read' | 'reading' | 'finished'
 
 // status の全キー（セレクトの選択肢や絞り込みで使い回す）
-export const BOOK_STATUSES: readonly BookStatus[] = ['want_to_read', 'reading', 'read']
+export const BOOK_STATUSES: readonly BookStatus[] = ['want_to_read', 'reading', 'finished']
 // 画面に出す名前（ボードの段の見出し・書籍フォームのステータス・読み上げのお知らせ）
 export const STATUS_LABELS: Record<BookStatus, string> = {
   want_to_read: '読みたい',
   reading: '読書中',
-  read: '読了',
+  finished: '読了',
 }
 
 // 主ジャンル（単一）。Rails 側 enum のキー文字列（docs/database-design.md §3）

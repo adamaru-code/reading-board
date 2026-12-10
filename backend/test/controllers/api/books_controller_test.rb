@@ -132,7 +132,7 @@ module Api
 
     test "index は複数条件を AND で併用できる" do
       hit = @owner.books.create!(title: "hit", status: :reading, genre: :liberal_arts, author: "Ada")
-      @owner.books.create!(title: "miss", status: :read, genre: :liberal_arts, author: "Ada")
+      @owner.books.create!(title: "miss", status: :finished, genre: :liberal_arts, author: "Ada")
       get api_books_url, params: { status: "reading", genre: "liberal_arts", author: "Ada" }
       assert_response :success
       assert_equal [ hit.id ], JSON.parse(response.body)["items"].map { |b| b["id"] }
@@ -266,10 +266,10 @@ module Api
     end
 
     test "update は属性を更新する" do
-      patch api_book_url(@book), params: { book: { status: "read", rating: 5 } }
+      patch api_book_url(@book), params: { book: { status: "finished", rating: 5 } }
       assert_response :success
       @book.reload
-      assert_equal "read", @book.status
+      assert_equal "finished", @book.status
       assert_equal 5, @book.rating
     end
 
@@ -459,10 +459,10 @@ module Api
 
     # 読了カラムの並び替え用に、状態へ入った日を指定して作る
     def create_read_book(title, started:, finished:, rating: nil)
-      book = @owner.books.create!(title: title, status: :read, rating: rating)
+      book = @owner.books.create!(title: title, status: :finished, rating: rating)
       book.status_events.delete_all
       book.status_events.create!(status: :reading, occurred_on: started) if started
-      book.status_events.create!(status: :read, occurred_on: finished) if finished
+      book.status_events.create!(status: :finished, occurred_on: finished) if finished
       book
     end
 
@@ -471,7 +471,7 @@ module Api
       old = create_read_book("古い", started: nil, finished: Date.new(2026, 1, 1))
       none = create_read_book("日付なし", started: nil, finished: nil)
       recent = create_read_book("新しい", started: nil, finished: Date.new(2026, 5, 1))
-      get api_books_url, params: { status: "read", sort: "finished_on", dir: "desc" }
+      get api_books_url, params: { status: "finished", sort: "finished_on", dir: "desc" }
       assert_equal [ recent.id, old.id, none.id ], JSON.parse(response.body)["items"].map { |x| x["id"] }
     end
 
@@ -497,7 +497,7 @@ module Api
       c.update!(position: 0)
       a.update!(position: 2)
       b.update!(position: 1)
-      get api_books_url, params: { status: "read", sort: "finished_on", dir: "desc" }
+      get api_books_url, params: { status: "finished", sort: "finished_on", dir: "desc" }
       assert_equal [ a.id, b.id, c.id ], JSON.parse(response.body)["items"].map { |x| x["id"] }
     end
 
@@ -521,8 +521,8 @@ module Api
 
     # 読了日（最初に読了になった日）が finished_on の読了本を作る
     def create_finished_book(finished_on, user: @owner, genre: :other, author: nil)
-      book = user.books.create!(title: "読了 #{finished_on}", status: :read, genre: genre, author: author)
-      book.status_events.where(status: :read).update_all(occurred_on: finished_on)
+      book = user.books.create!(title: "読了 #{finished_on}", status: :finished, genre: genre, author: author)
+      book.status_events.where(status: :finished).update_all(occurred_on: finished_on)
       book
     end
 
@@ -608,7 +608,7 @@ module Api
 
     test "stats の今年・今月は日本時間で決める（UTC では前の年の大みそかでも、日本時間の元日なら今年）" do
       travel_to Time.utc(2025, 12, 31, 20, 0) do # 日本時間 2026-01-01 05:00
-        @owner.books.create!(title: "元日の朝に読了", status: :read)
+        @owner.books.create!(title: "元日の朝に読了", status: :finished)
         get stats_api_books_url
         body = JSON.parse(response.body)
         assert_equal [ 1, 1 ], body.values_at("finished_this_year", "finished_this_month")
@@ -619,7 +619,7 @@ module Api
     test "stats は最初に読了になった日で数える（読み直して今月また読了にしても今月に入らない）" do
       travel_to Date.new(2026, 6, 15) do
         book = create_finished_book(Date.new(2025, 3, 1))
-        book.status_events.create!(status: :read, occurred_on: Date.new(2026, 6, 10))
+        book.status_events.create!(status: :finished, occurred_on: Date.new(2026, 6, 10))
 
         get stats_api_books_url
         body = JSON.parse(response.body)

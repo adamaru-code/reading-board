@@ -38,7 +38,7 @@ const columnDate = () => {
       return b.registered_on ? { label: '登録', on: b.registered_on } : null
     case 'reading':
       return b.started_on ? { label: '開始', on: b.started_on } : null
-    case 'read':
+    case 'finished':
       return b.finished_on ? { label: '読了', on: b.finished_on } : null
   }
 }
@@ -93,7 +93,7 @@ const columnDate = () => {
       </div>
       <div v-if="columnDate() || book.duration_days !== null" :id="`${uid}-meta`" class="card-meta">
         <span v-if="columnDate()">{{ columnDate()!.label }} {{ columnDate()!.on }}</span>
-        <span v-if="book.status === 'read' && book.duration_days !== null" class="duration">
+        <span v-if="book.status === 'finished' && book.duration_days !== null" class="duration">
           {{ book.duration_days === 0 ? '当日に読了' : `${book.duration_days}日で読了` }}
         </span>
       </div>

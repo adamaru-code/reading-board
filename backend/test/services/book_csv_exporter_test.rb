@@ -17,7 +17,7 @@ class BookCsvExporterTest < ActiveSupport::TestCase
 
   test "状態・ジャンル・形態は画面と同じ日本語、タグは「、」区切り、日付は YYYY-MM-DD、所要日数は数字" do
     book = travel_to(Date.new(2026, 9, 1)) { @user.books.create!(title: "こころ", author: "夏目漱石", status: :reading, genre: :classic_novel, media_type: :book, rating: 4, isbn: "9784101010137", tag_names: %w[名著 再読したい]) }
-    travel_to(Date.new(2026, 9, 11)) { book.update!(status: :read) }
+    travel_to(Date.new(2026, 9, 11)) { book.update!(status: :finished) }
 
     row = parse(BookCsvExporter.call([ book.reload ]))[1]
     assert_equal [ "こころ", "夏目漱石", "読了", "古典・名作小説", "書籍", "4", "名著、再読したい", nil, "9784101010137",

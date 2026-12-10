@@ -13,7 +13,7 @@ class BookCsvImporter
   STATUSES = BookCsvExporter::STATUS_LABELS.invert.freeze
   GENRES = BookCsvExporter::GENRE_LABELS.invert.freeze
   MEDIA_TYPES = BookCsvExporter::MEDIA_TYPE_LABELS.invert.freeze
-  DATE_COLUMNS = { "want_to_read" => "登録日", "reading" => "開始日", "read" => "読了日" }.freeze
+  DATE_COLUMNS = { "want_to_read" => "登録日", "reading" => "開始日", "finished" => "読了日" }.freeze
   # Excel などで保存し直すと 2026/9/1 の形になることがあるので、- と / の両方を受け付ける
   DATE_FORMAT = %r{\A(\d{4})[-/](\d{1,2})[-/](\d{1,2})\z}
 

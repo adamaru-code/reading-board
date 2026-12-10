@@ -42,11 +42,11 @@ async function mountHeader(user: User = owner, view: BoardView = 'board') {
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'board', component: Empty },
-      { path: '/read', name: 'read', component: Empty },
+      { path: '/finished', name: 'finished', component: Empty },
       { path: '/stats', name: 'stats', component: Empty },
     ],
   })
-  await router.push({ board: '/', read: '/read', stats: '/stats' }[view])
+  await router.push({ board: '/', finished: '/finished', stats: '/stats' }[view])
   const wrapper = mount(BoardHeader, { props: { user, view }, global: { plugins: [router] } })
   return { wrapper, router }
 }
@@ -73,7 +73,7 @@ describe('BoardHeader', () => {
     expect(labels).toContain('アカウント')
   })
 
-  it('「ボード」「読了一覧」のリンクで / と /read を行き来し、今の画面を強調する', async () => {
+  it('「ボード」「読了一覧」のリンクで / と /finished を行き来し、今の画面を強調する', async () => {
     const { wrapper, router } = await mountHeader(owner, 'board')
     const link = (text: string) => wrapper.findAll('.view-switch a').find((a) => a.text() === text)!
 
@@ -83,9 +83,9 @@ describe('BoardHeader', () => {
 
     await link('読了一覧').trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('read')
+    expect(router.currentRoute.value.name).toBe('finished')
 
-    await wrapper.setProps({ view: 'read' })
+    await wrapper.setProps({ view: 'finished' })
     expect(link('読了一覧').attributes('aria-current')).toBe('page')
     expect(link('読了一覧').classes()).toContain('current')
 
@@ -272,8 +272,8 @@ describe('KanbanColumn', () => {
       'Option と矢印キーで移動できます',
     )
     // 読了の段は並び替えないので、段の移動だけを案内する
-    const read = mountColumn({ status: 'read' })
-    expect(describedText(read.find('.card').element, read.element)).toContain(
+    const finished = mountColumn({ status: 'finished' })
+    expect(describedText(finished.find('.card').element, finished.element)).toContain(
       'Option と左右の矢印キーで段を移動できます',
     )
   })
@@ -306,20 +306,20 @@ describe('KanbanColumn', () => {
       history: createMemoryHistory(),
       routes: [
         { path: '/', name: 'board', component: Empty },
-        { path: '/read', name: 'read', component: Empty },
+        { path: '/finished', name: 'finished', component: Empty },
       ],
     })
     await router.push('/')
     const wrapper = mount(KanbanColumn, {
       props: {
-        status: 'read',
+        status: 'finished',
         title: '読了',
         items,
         total: 2,
         hasMore: false,
         loadingMore: false,
         draggingId: null,
-        titleTo: { name: 'read' },
+        titleTo: { name: 'finished' },
         titleLinkLabel: '読了一覧を開く',
       },
       global: { plugins: [router] },
@@ -335,7 +335,7 @@ describe('KanbanColumn', () => {
     expect(link.attributes('aria-describedby')).toBe(tooltip.attributes('id'))
     await link.trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('read')
+    expect(router.currentRoute.value.name).toBe('finished')
   })
 
   it('「もっと見る」に残りの件数を出し、押すと load-more', async () => {
@@ -361,7 +361,7 @@ describe('KanbanColumn', () => {
 describe('BookCard', () => {
   const readBook = (duration: number): Book => ({
     ...makeBook(1, '読了した本'),
-    status: 'read',
+    status: 'finished',
     started_on: '2026-09-20',
     finished_on: '2026-09-20',
     duration_days: duration,

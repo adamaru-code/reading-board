@@ -16,7 +16,7 @@ class BookCsvImporterTest < ActiveSupport::TestCase
 
   test "書き出した CSV をそのまま別のユーザーで読み込むと、同じ値・タグ・日付の本ができる（往復）" do
     book = travel_to(Date.new(2026, 9, 1)) { @user.books.create!(title: "こころ", author: "夏目漱石", status: :reading, genre: :classic_novel, rating: 4, memo: "1行目, カンマ\n2行目", isbn: "9784101010137", tag_names: %w[名著 再読したい]) }
-    travel_to(Date.new(2026, 9, 11)) { book.update!(status: :read) }
+    travel_to(Date.new(2026, 9, 11)) { book.update!(status: :finished) }
     exported = BookCsvExporter.call(@user.books.where(id: book.id).includes(:tags, :status_events))
 
     result = import(exported)
@@ -24,7 +24,7 @@ class BookCsvImporterTest < ActiveSupport::TestCase
     assert_equal 1, result.to_create
 
     copied = @other.books.includes(:tags, :status_events).find_by!(title: "こころ")
-    assert_equal [ "夏目漱石", "read", "classic_novel", "book", 4, "1行目, カンマ\n2行目", "9784101010137" ],
+    assert_equal [ "夏目漱石", "finished", "classic_novel", "book", 4, "1行目, カンマ\n2行目", "9784101010137" ],
       [ copied.author, copied.status, copied.genre, copied.media_type, copied.rating, copied.memo, copied.isbn ]
     assert_equal %w[名著 再読したい], copied.tag_names
     assert_nil copied.registered_on
@@ -150,7 +150,7 @@ class BookCsvImporterTest < ActiveSupport::TestCase
     assert_operator queries, :<, 25 # 1 冊ずつ作っていたころは 60 冊で約 470 回
     book = @other.books.includes(:tags, :status_events).find_by!(title: "本7")
     assert_equal [ "タグ2", "共通" ].sort, book.tag_names.sort
-    assert_equal [ [ "want_to_read", Date.new(2026, 1, 1) ], [ "reading", Date.new(2026, 1, 2) ], [ "read", Date.new(2026, 1, 10) ] ],
+    assert_equal [ [ "want_to_read", Date.new(2026, 1, 1) ], [ "reading", Date.new(2026, 1, 2) ], [ "finished", Date.new(2026, 1, 10) ] ],
       book.status_events.sort_by(&:occurred_on).map { |e| [ e.status, e.occurred_on ] }
   end
 

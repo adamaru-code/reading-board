@@ -6,7 +6,7 @@ require "csv"
 class BookCsvExporter
   BOM = "﻿".freeze
   HEADERS = %w[タイトル 著者 状態 ジャンル 形態 評価 タグ メモ ISBN 登録日 開始日 読了日 所要日数].freeze
-  STATUS_LABELS = { "want_to_read" => "読みたい", "reading" => "読書中", "read" => "読了" }.freeze
+  STATUS_LABELS = { "want_to_read" => "読みたい", "reading" => "読書中", "finished" => "読了" }.freeze
   GENRE_LABELS = {
     "classic_novel" => "古典・名作小説",
     "liberal_arts" => "教養・人文・思想",

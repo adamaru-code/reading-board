@@ -18,11 +18,11 @@ describe('listAllBooks', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    const books = await listAllBooks({ status: 'read' })
+    const books = await listAllBooks({ status: 'finished' })
 
     expect(books.map((b) => b.id)).toEqual([1, 2, 3])
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[1][0]).toContain('status=read')
+    expect(fetchMock.mock.calls[1][0]).toContain('status=finished')
     expect(fetchMock.mock.calls[1][0]).toContain('page=2')
   })
 })
@@ -35,13 +35,13 @@ describe('listBooks', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     await listBooks(
-      { status: 'read' },
+      { status: 'finished' },
       { offset: 40, perPage: 20, sort: 'finished_on', dir: 'desc' },
     )
 
     const url = new URL(fetchMock.mock.calls[0][0], 'http://localhost')
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      status: 'read',
+      status: 'finished',
       offset: '40',
       per_page: '20',
       sort: 'finished_on',

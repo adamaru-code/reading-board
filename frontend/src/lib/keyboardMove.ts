@@ -29,7 +29,7 @@ export function keyboardMoveTarget(
   direction: MoveDirection,
 ): MoveTarget {
   if (direction === 'up' || direction === 'down') {
-    if (status === 'read')
+    if (status === 'finished')
       return { blocked: '読了の段は読了日などの順で並ぶため、並び替えできません' }
     const next = direction === 'up' ? index - 1 : index + 1
     if (next < 0) return { blocked: 'いちばん上です' }

@@ -51,7 +51,7 @@ export function uniqueTitle(prefix: string): string {
 type BookInput = {
   title: string
   author?: string
-  status?: 'want_to_read' | 'reading' | 'read'
+  status?: 'want_to_read' | 'reading' | 'finished'
   tags?: string[]
 }
 type BookJson = { id: number; title: string }

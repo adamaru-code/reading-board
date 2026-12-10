@@ -37,23 +37,23 @@ books = [
   {
     title: "論語",
     author: "孔子",
-    status: :read,
+    status: :finished,
     genre: :classic_novel,
     media_type: :book,
     rating: 5,
     memo: "折に触れて読み返したい。",
     tags: %w[東洋思想 古典 再読したい],
-    events: { reading: 30.days.ago.to_date, read: 10.days.ago.to_date }
+    events: { reading: 30.days.ago.to_date, finished: 10.days.ago.to_date }
   },
   {
     title: "こころ",
     author: "夏目漱石",
-    status: :read,
+    status: :finished,
     genre: :classic_novel,
     media_type: :book,
     rating: 4,
     tags: %w[日本文学 名著],
-    events: { reading: 20.days.ago.to_date, read: 14.days.ago.to_date }
+    events: { reading: 20.days.ago.to_date, finished: 14.days.ago.to_date }
   },
   {
     title: "整体入門",

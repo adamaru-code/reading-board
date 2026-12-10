@@ -21,7 +21,7 @@ import { useBoardFilters } from '../composables/useBoardFilters'
 import { useBookStats } from '../composables/useBookStats'
 import { useCardMove } from '../composables/useCardMove'
 
-// view：board＝3 カラムのボード（/）、read＝読了一覧（/read）、stats＝統計（/stats）。
+// view：board＝3 カラムのボード（/）、finished＝読了一覧（/finished）、stats＝統計（/stats）。
 // どれもこの部品が受け持ち、ヘッダ・絞り込み・モーダル・読み込み済みの本を共有する（切り替えても条件が残る）。
 // 絞り込み・統計・カードの移動は composables/ に分けてある（#370）
 const props = withDefaults(defineProps<{ user: User; view?: BoardView }>(), { view: 'board' })
@@ -107,7 +107,7 @@ const readSort = reactive<{ key: BookSortKey; dir: SortDir }>({
 // 各カラムを status ごとにページ取得する（読了カラムはサーバー側で並び替え）
 const { columns, reloadAll, reloadColumn, hasMore, loadMore, findBook, moveBook } =
   useKanbanColumns(activeParams, (status) =>
-    status === 'read' ? { sort: readSort.key, dir: readSort.dir } : {},
+    status === 'finished' ? { sort: readSort.key, dir: readSort.dir } : {},
   )
 
 function showLoadError(e: unknown) {
@@ -146,9 +146,9 @@ async function onLoadMore(status: BookStatus, pageSize?: number) {
 
 // 読了一覧では一度に READ_LIST_PAGE_SIZE 件まで出す。ボードで 20 件だけ読み込んでいたら、足りない分を足す
 function fillReadList() {
-  if (props.view !== 'read' || loading.value || error.value) return
-  const shortage = READ_LIST_PAGE_SIZE - columns.read.items.length
-  if (shortage > 0 && hasMore('read')) onLoadMore('read', shortage)
+  if (props.view !== 'finished' || loading.value || error.value) return
+  const shortage = READ_LIST_PAGE_SIZE - columns.finished.items.length
+  if (shortage > 0 && hasMore('finished')) onLoadMore('finished', shortage)
 }
 
 onMounted(() => {
@@ -170,7 +170,7 @@ watch(
 // 並びはサーバー側で決まるので、変更したら読了カラムを先頭から取り直す（読了一覧なら 50 件まで）
 watch(readSort, async () => {
   try {
-    await reloadColumn('read')
+    await reloadColumn('finished')
     fillReadList()
   } catch (e) {
     showLoadError(e)
@@ -269,16 +269,16 @@ function onBookDeleted() {
       @change-year="changeStatsYear"
     />
 
-    <main v-else-if="view === 'read'">
+    <main v-else-if="view === 'finished'">
       <ReadList
-        :items="columns.read.items"
-        :total="columns.read.total"
-        :has-more="hasMore('read')"
-        :loading-more="columns.read.loadingMore"
+        :items="columns.finished.items"
+        :total="columns.finished.total"
+        :has-more="hasMore('finished')"
+        :loading-more="columns.finished.loadingMore"
         :filtered="filtered"
         :stats="stats"
         @open="openEdit"
-        @load-more="onLoadMore('read', READ_LIST_PAGE_SIZE)"
+        @load-more="onLoadMore('finished', READ_LIST_PAGE_SIZE)"
       >
         <template #header-actions>
           <ReadSortControl v-model:sort-key="readSort.key" v-model:dir="readSort.dir" />
@@ -297,8 +297,8 @@ function onBookDeleted() {
         :has-more="hasMore(status)"
         :loading-more="columns[status].loadingMore"
         :filtered="filtered"
-        :title-to="status === 'read' ? { name: 'read' } : undefined"
-        :title-link-label="status === 'read' ? '読了一覧を開く' : undefined"
+        :title-to="status === 'finished' ? { name: 'finished' } : undefined"
+        :title-link-label="status === 'finished' ? '読了一覧を開く' : undefined"
         :dragging-id="draggingId"
         @open="openEdit"
         @card-dragstart="onDragStart"
@@ -307,7 +307,7 @@ function onBookDeleted() {
         @card-move="onCardMove"
         @load-more="onLoadMore(status)"
       >
-        <template v-if="status === 'read'" #header-actions>
+        <template v-if="status === 'finished'" #header-actions>
           <ReadSortControl v-model:sort-key="readSort.key" v-model:dir="readSort.dir" />
         </template>
       </KanbanColumn>

@@ -16,7 +16,7 @@ declare module 'vue-router' {
 const queryString = (value: unknown) => (typeof value === 'string' ? value : '')
 
 export const routes: RouteRecordRaw[] = [
-  // ボード（/）・読了一覧（/read）・統計（/stats）は同じ部品。切り替えても作り直されないので、絞り込みや読み込み済みの本が残る
+  // ボード（/）・読了一覧（/finished）・統計（/stats）は同じ部品。切り替えても作り直されないので、絞り込みや読み込み済みの本が残る
   {
     path: '/',
     name: 'board',
@@ -25,12 +25,14 @@ export const routes: RouteRecordRaw[] = [
     props: { view: 'board' },
   },
   {
-    path: '/read',
-    name: 'read',
+    path: '/finished',
+    name: 'finished',
     component: KanbanBoard,
     meta: { requiresAuth: true },
-    props: { view: 'read' },
+    props: { view: 'finished' },
   },
+  // 今までの読了一覧の URL（/read）。ブックマークから開いても読了一覧へ移る
+  { path: '/read', redirect: '/finished' },
   {
     path: '/stats',
     name: 'stats',

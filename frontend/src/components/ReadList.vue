@@ -4,7 +4,7 @@ import type { Book, BookStats } from '../types/book'
 import { GENRE_LABELS, MEDIA_TYPE_LABELS } from '../types/book'
 import { READ_LIST_PAGE_SIZE } from '../composables/useKanbanColumns'
 
-// 読了一覧（/read）：読了本を 1 冊 1 行で左右 2 段に並べる。左の段から縦に埋めて右の段へ続け、各段の上に列の見出しを付ける。
+// 読了一覧（/finished）：読了本を 1 冊 1 行で左右 2 段に並べる。左の段から縦に埋めて右の段へ続け、各段の上に列の見出しを付ける。
 // 見出しの右（並び替え）は header-actions スロットに親が入れる。props・emit は KanbanColumn.vue にそろえている
 const props = defineProps<{
   items: Book[]

@@ -9,7 +9,7 @@ function makeBook(id: number, overrides: Partial<Book> = {}): Book {
     id,
     title: `本${id}`,
     author: `著者${id}`,
-    status: 'read',
+    status: 'finished',
     genre: 'classic_novel',
     media_type: 'book',
     rating: null,

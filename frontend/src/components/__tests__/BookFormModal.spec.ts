@@ -10,7 +10,7 @@ const book = {
   id: 7,
   title: 'こころ',
   author: '夏目漱石',
-  status: 'read',
+  status: 'finished',
   genre: 'classic_novel',
   media_type: 'book',
   rating: null,

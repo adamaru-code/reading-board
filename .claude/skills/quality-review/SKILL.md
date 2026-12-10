@@ -79,7 +79,7 @@ description: reading-board プロジェクトのコードレビュー / PR 前�
 - [ ] `config/database.yml` の接続情報は環境変数化されている
 - [ ] 本番の **`config.hosts`** を空にしない（空だと確認されず全部許可）。許可する名前は `APP_HOSTS`（本番に届く Host は EC2 のパブリック DNS 名。`docs/infrastructure.md` §1.1）
 - [ ] **SQL を文字列の組み立て（`"... #{値} ..."`）で作らない**。`where(id: ...)`・プレースホルダ・Arel（例：`Arel::Nodes::Case`）を使う（値を整数化していても Brakeman は安全を判定できない）
-  - **既存の SQL 片を埋め込むのも同じ**：`where("#{self.class.first_occurred_on_sql('read')} BETWEEN ? AND ?", …)` は定数でも Brakeman が SQL Injection（Weak）を出す。集計・絞り込みは `BookStatusEvent.read.group(:book_id).having("MIN(occurred_on) BETWEEN ? AND ?", from, to).select(:book_id)` のような **id のサブクエリ**＋`where(id: …)` で書く（`Api::BooksController#count_finished_between`。2026-10-01、PR #236）
+  - **既存の SQL 片を埋め込むのも同じ**：`where("#{self.class.first_occurred_on_sql('finished')} BETWEEN ? AND ?", …)` は定数でも Brakeman が SQL Injection（Weak）を出す。集計・絞り込みは `BookStatusEvent.finished.group(:book_id).having("MIN(occurred_on) BETWEEN ? AND ?", from, to).select(:book_id)` のような **id のサブクエリ**＋`where(id: …)` で書く（`Api::BooksController#count_finished_between`。2026-10-01、PR #236）
   - Brakeman の結果は `Security Warnings: 0` まで見る（`| tail -2` などで切ると警告の行だけになり見落とす）
 - [ ] **外部 API 呼び出しにはタイムアウトを付ける**（`Net::HTTP.start(..., open_timeout:, read_timeout:)`。既定 60 秒のままだと Puma のスレッドを塞ぐ）。失敗時の扱い（nil を返して手入力にフォールバック等）も決めておく
 - [ ] **外部サービスは、記事の紹介だけで選ばず、実際に問い合わせて確かめてから選ぶ**（終わったサービスや、中身が空のサービスがある。例：国立国会図書館の書影 API は 2026-03-31 に終了、openBD は表紙がほぼ無い。同じ ISBN 5 冊などで取れる割合を見て決める。2026-09-30）
@@ -165,6 +165,7 @@ description: reading-board プロジェクトのコードレビュー / PR 前�
 
 - [ ] スタイルの当て方が無秩序に混在していない（scoped CSS / ユーティリティの方針が一貫）
 - [ ] 命名（コンポーネント PascalCase / 関数・変数 camelCase / 型 PascalCase）が一貫
+- [ ] **状態・画面・URL・部品・変数の名前に、現在形と過去形が同じ綴りの英単語を使わない**（Rails の enum・カラム・メソッドも同じ）。特に `read` は「リード＝読む」と「レッド＝読んだ」で読み方まで違い、`?status=read` を見ても「読む」のか「読んだ」のか分からない。`finished`・`completed` など、一通りにしか読めない語にする（このアプリの読了は `finished`。読了日 `finished_on` とそろう）。ほかに `set`・`reset`・`put`・`cut`・`hit`・`quit` も状態の名前には避ける。ファイルやシェルの「読む」（`File.read`・`read -s`）は動作の名前なのでそのままでよい（2026-12-10、Issue #453。読了を `read` から `finished` に変えた）
 - [ ] 同じ値・同じ見た目を複数の部品に書いていない（定数は `src/lib/`（例：`PASSWORD_MIN_LENGTH`）、繰り返す見た目は共通部品へ）。モーダルのボタン・エラー表示（`.btn`・`.btn-primary`・`.btn-ghost`・`.btn-danger`・`.btn-small`・`.modal-actions`・`.spacer`・`.form-errors`）は `style.css` にある。部品に同じ CSS を書き足さない（2026-11-05、PR #393）
 - [ ] **CSS を全体（`style.css`）にまとめるときは、値の違う部品にも効く**ことに気をつける。部品の scoped CSS が書いていない値（例：確認ダイアログの `.btn-ghost` は背景だけ → 全体の灰色の枠線が付く）が新しく効くので、部品の側で打ち消す（`border-color: transparent` など）。確かめ方：まとめる**前と後**に本物の Chrome ですべての画面を開き、ボタンなどの `getComputedStyle` の値（色・枠線・角丸・余白など）を記録して比べ、違い 0 にする（PR #393 は 15 場面・169 要素・22 項目。scratchpad に記録のスクリプトを作った）
 - [ ] 見出しと行など、**文字の大きさが違う要素どうしで列をそろえる**ときは、列の幅を `em`（その要素の文字の大きさが基準）ではなく `rem` や `px` の**共通の値**（CSS 変数など）にし、両方で同じものを使う。`em` だと文字の小さい見出しの列が狭くなり、見出しが値からずれる（例：`ReadList.vue` の `--read-columns`。PR #211 で発生）。この種のずれは jsdom のテストでは見つからないので、画面で確認する（ui-check-steps）

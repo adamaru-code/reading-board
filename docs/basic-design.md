@@ -37,7 +37,7 @@ flowchart TD
     S5R["S5 新規登録<br/>（/register?invite=コード）"]
     S5P["S5 パスワード再設定<br/>（/reset?token=トークン）"]
     S1["S1 カンバンボード<br/>（/ ・メイン画面）"]
-    S8["S8 読了一覧<br/>（/read）"]
+    S8["S8 読了一覧<br/>（/finished）"]
     S9["S9 統計<br/>（/stats）"]
     S3["S3 追加フォーム<br/>（モーダル）"]
     S4["S4 編集フォーム<br/>（モーダル）"]
@@ -68,7 +68,7 @@ flowchart TD
   | URL | 画面 | 条件（ナビゲーションガード） |
   |---|---|---|
   | `/` | S1 ボード | ログイン必須（未ログインなら `/login` へ） |
-  | `/read` | S8 読了一覧 | ログイン必須。S1 と同じ部品（`KanbanBoard.vue`）に `view: 'read'` を渡す |
+  | `/finished` | S8 読了一覧 | ログイン必須。S1 と同じ部品（`KanbanBoard.vue`）に `view: 'finished'` を渡す |
   | `/stats` | S9 統計 | ログイン必須。S1 と同じ部品に `view: 'stats'` を渡す |
   | `/login` | S5 ログイン | ログイン済みなら `/` へ |
   | `/register?invite=<コード>` | S5 新規登録（コード入力済み） | ログイン済みなら `/` へ |
@@ -237,7 +237,7 @@ sequenceDiagram
 | 編集（評価・メモ・種別・タグ含む） | S4 編集フォーム | PATCH /api/books/:id | UPDATE（+ book_tags 同期） |
 | 削除 | S4 編集フォーム | DELETE /api/books/:id | DELETE |
 | 一覧絞り込み | S1 ヘッダ | GET /api/books?status=&genre=&q=&author=&tag=&rating=&sort=&dir=&page=\|offset=&per_page= | SELECT（AND 条件・ORDER BY・LIMIT/OFFSET） |
-| 読了冊数 | S8 見出し・S9 統計 | GET /api/books/stats | status=read の本の数（COUNT）と、本ごとの最初の読了日（`GROUP BY book_id` の `MIN(occurred_on)`）。選べる年・今年・今月・選んだ年（`?year=`）の冊数と月ごとはその日付を Ruby で数え、ジャンル別は選んだ年の本の `GROUP BY genre`、よく読んだ著者は `GROUP BY author`（上位 5 人）で数える。前の年（選んだ年の 1 つ前）の冊数と月ごとも同じ日付から数える（4 クエリ） |
+| 読了冊数 | S8 見出し・S9 統計 | GET /api/books/stats | status=finished の本の数（COUNT）と、本ごとの最初の読了日（`GROUP BY book_id` の `MIN(occurred_on)`）。選べる年・今年・今月・選んだ年（`?year=`）の冊数と月ごとはその日付を Ruby で数え、ジャンル別は選んだ年の本の `GROUP BY genre`、よく読んだ著者は `GROUP BY author`（上位 5 人）で数える。前の年（選んだ年の 1 つ前）の冊数と月ごとも同じ日付から数える（4 クエリ） |
 | CSV 書き出し | S7 CSV | GET /api/books/export | 自分の本を tags・status_events と一緒に SELECT（登録順）し、`BookCsvExporter` で BOM 付き CSV にして `send_data` |
 | CSV 読み込み | S7 CSV | POST /api/books/import { csv, dry_run } | `BookCsvImporter` が行を検査（エラーがあれば何も INSERT せず 422）→ 自分の本の ISBN・タイトル＋著者と照らして重複を飛ばす（タイトル＋著者は `WEIGHT_STRING` で DB の照合順序と同じ比べ方）→ 本番は 1 トランザクションで books・tags（無い名前だけ。DB が同じとみなす名前は 1 つに）・book_tags・book_status_events（CSV の日付。今の状態の日付が無ければ今日）を、それぞれ `insert_all` でまとめて INSERT（1 冊ずつ作ると 1 冊に約 8 回問い合わせ、1,000 冊で 23 秒かかったため。まとめると 0.3 秒。#305） |
 | タグの管理 | S7 タグ | GET /api/tags、PATCH /api/tags/rename { from, to }、DELETE /api/tags/remove?name= | `MyTags`：自分の本の book_tags だけを付け替える（UPDATE tag_id。両方付いた本は DELETE）・外す（DELETE）。`tags` の名前は書き換えない（全ユーザーで共有のため）。誰も使わなくなった tags と、自分の本で使われなくなった hidden_tags を DELETE |
@@ -296,7 +296,7 @@ sequenceDiagram
 | S5 ログイン / 新規登録 / 再設定 | 各フォーム | /api/session、/api/registration、/api/password_reset | §4.3 |
 | S6 管理 | 招待タブ・ユーザータブ | /api/invitations、/api/users、/api/users/:id/password_reset_link | 管理者のみ |
 | S7 アカウント | パスワード変更・CSV（書き出し・読み込み）・タグ・表紙・アカウント削除タブ | /api/password、GET /api/books/export、POST /api/books/import、GET /api/tags、PATCH /api/tags/rename、DELETE /api/tags/remove、GET /api/books/missing_covers、POST /api/books/fetch_covers、DELETE /api/registration | 書き出しは CSV ファイルの保存（リンクの `download`）。読み込みはファイルをブラウザで文字にして JSON で送る（dry_run で確認 → 本番） |
-| S8 読了一覧 | 読了（件数）・今年 / 今月の読了冊数・並び替え・列の見出し付きの 2 段の行一覧・もっと見る | GET /api/books?status=read&genre=&q=&tag=&rating=&sort=&dir=&offset=&per_page=、GET /api/books/stats | S1 の読了カラムと同じデータを使う（開いたときに 50 件まで追加で読み込む） |
+| S8 読了一覧 | 読了（件数）・今年 / 今月の読了冊数・並び替え・列の見出し付きの 2 段の行一覧・もっと見る | GET /api/books?status=finished&genre=&q=&tag=&rating=&sort=&dir=&offset=&per_page=、GET /api/books/stats | S1 の読了カラムと同じデータを使う（開いたときに 50 件まで追加で読み込む） |
 | S9 統計 | 今年・今月・これまでの読了冊数、表示する年、月ごとの棒グラフ（前の年と並べて比べる）、ジャンル別・よく読んだ著者の横棒 | GET /api/books/stats?year= | 絞り込みには連動しない。年を選ぶと取り直す |
 
 ---
