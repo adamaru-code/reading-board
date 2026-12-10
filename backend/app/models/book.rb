@@ -5,7 +5,7 @@ class Book < ApplicationRecord
   # enum の validate: true … enum に無い値を代入しても例外にせず、検証エラー（422）として扱う（Rails 7.1+ の標準）
 
   # カンバンのカラムに対応する状態（読みたい / 読書中 / 読了）
-  enum :status, { want_to_read: 0, reading: 1, read: 2 }, validate: true
+  enum :status, { want_to_read: 0, reading: 1, finished: 2 }, validate: true
 
   # 主ジャンル（単一）。詳細は docs/database-design.md §3。
   # 整数で保存するので、追加するときは既存の番号を変えずに末尾の番号を使う（it_tech は後から追加して 5）
@@ -46,7 +46,7 @@ class Book < ApplicationRecord
   # 各状態に「最初に入った日」。読み込み済みの status_events から算出（N+1 回避）
   def registered_on = first_occurred_on("want_to_read")
   def started_on = first_occurred_on("reading")
-  def finished_on = first_occurred_on("read")
+  def finished_on = first_occurred_on("finished")
 
   # 所要日数＝読了日−開始日（両方あるときのみ）
   def duration_days

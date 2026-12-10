@@ -17,10 +17,10 @@ class BookTest < ActiveSupport::TestCase
   test "status は 3 状態を扱える" do
     assert_equal 0, Book.statuses[:want_to_read]
     assert_equal 1, Book.statuses[:reading]
-    assert_equal 2, Book.statuses[:read]
+    assert_equal 2, Book.statuses[:finished]
 
-    book = Book.new(title: "サンプル", status: :read)
-    assert book.read?
+    book = Book.new(title: "サンプル", status: :finished)
+    assert book.finished?
   end
 
   test "status のデフォルトは want_to_read" do
@@ -77,7 +77,7 @@ class BookTest < ActiveSupport::TestCase
   test "状態の日付は日本時間の今日（UTC では前の日の朝 5 時でも、日本時間の日付で記録する）" do
     travel_to Time.utc(2026, 6, 14, 20, 0) do # 日本時間 2026-06-15 05:00
       book = @user.books.create!(title: "x", status: :want_to_read)
-      book.update!(status: :read)
+      book.update!(status: :finished)
       assert_equal Date.new(2026, 6, 15), book.registered_on
       assert_equal Date.new(2026, 6, 15), book.finished_on
     end
@@ -99,7 +99,7 @@ class BookTest < ActiveSupport::TestCase
   test "導出日付と所要日数を算出する" do
     book = @user.books.create!(title: "x", status: :want_to_read)
     book.status_events.create!(status: :reading, occurred_on: Date.new(2026, 1, 10))
-    book.status_events.create!(status: :read, occurred_on: Date.new(2026, 1, 20))
+    book.status_events.create!(status: :finished, occurred_on: Date.new(2026, 1, 20))
     book.reload
     assert_equal Date.current, book.registered_on
     assert_equal Date.new(2026, 1, 10), book.started_on

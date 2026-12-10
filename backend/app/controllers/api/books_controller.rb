@@ -16,9 +16,9 @@ module Api
     # sort パラメータ → 並び替え式（値が無い本は常に末尾、同値はタイトル順）
     SORT_EXPRESSIONS = {
       "registered_on" => first_occurred_on_sql("want_to_read"),
-      "finished_on" => first_occurred_on_sql("read"),
+      "finished_on" => first_occurred_on_sql("finished"),
       "rating" => "rating",
-      "duration_days" => "DATEDIFF(#{first_occurred_on_sql('read')}, #{first_occurred_on_sql('reading')})"
+      "duration_days" => "DATEDIFF(#{first_occurred_on_sql('finished')}, #{first_occurred_on_sql('reading')})"
     }.freeze
 
     # GET /api/books
@@ -76,7 +76,7 @@ module Api
       in_previous_year = finished_on.values.select { |date| date.year == year - 1 }
       this_year = finished_on.values.select { |date| date.year == today.year }
       render json: {
-        finished_total: current_user.books.read.count,
+        finished_total: current_user.books.finished.count,
         finished_this_year: this_year.size,
         finished_this_month: this_year.count { |date| date.month == today.month },
         years: years,
@@ -267,7 +267,7 @@ module Api
 
     # 今「読了」の自分の本ごとの、最初に読了になった日（読了の履歴の最も古い日）。{ book_id => 日付 }
     def first_finished_on_by_book
-      BookStatusEvent.read.where(book_id: current_user.books.read.select(:id))
+      BookStatusEvent.finished.where(book_id: current_user.books.finished.select(:id))
         .group(:book_id).minimum(:occurred_on)
     end
 
