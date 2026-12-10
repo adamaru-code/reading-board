@@ -42,7 +42,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.11"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
 
@@ -68,7 +68,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.11"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
 
@@ -150,7 +150,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.11"
+          ruby-version: "3.3.14"
           bundler-cache: true
           working-directory: backend
 
