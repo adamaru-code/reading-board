@@ -209,7 +209,7 @@ async function onImport() {
   margin: 10px 0 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--col-read-strong);
+  color: var(--col-finished-strong);
 }
 /* リンクをボタンと同じ見た目にする */
 .export-link {

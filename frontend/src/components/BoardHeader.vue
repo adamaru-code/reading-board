@@ -57,7 +57,7 @@ const filtersId = useId()
         </RouterLink>
         <RouterLink
           :to="{ name: 'finished' }"
-          class="to-read"
+          class="to-finished"
           :class="{ current: view === 'finished' }"
           :aria-current="view === 'finished' ? 'page' : undefined"
         >
@@ -170,8 +170,8 @@ const filtersId = useId()
 .view-switch a.to-board.current {
   background: var(--col-reading-strong);
 }
-.view-switch a.to-read.current {
-  background: var(--col-read-strong);
+.view-switch a.to-finished.current {
+  background: var(--col-finished-strong);
 }
 .view-switch a.to-stats.current {
   background: var(--slate);

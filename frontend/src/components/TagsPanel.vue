@@ -244,6 +244,6 @@ async function onConfirmRemove() {
   margin: 0 0 10px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--col-read-strong);
+  color: var(--col-finished-strong);
 }
 </style>

@@ -188,7 +188,7 @@ const columnDate = () => {
   color: var(--text-sub);
 }
 .card-meta .duration {
-  color: var(--col-read);
+  color: var(--col-finished);
   font-weight: 700;
 }
 </style>

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StatsView from '../StatsView.vue'
-import ReadMonthlyChart from '../ReadMonthlyChart.vue'
-import ReadGenreChart from '../ReadGenreChart.vue'
-import ReadAuthorChart from '../ReadAuthorChart.vue'
+import FinishedMonthlyChart from '../FinishedMonthlyChart.vue'
+import FinishedGenreChart from '../FinishedGenreChart.vue'
+import FinishedAuthorChart from '../FinishedAuthorChart.vue'
 import type { BookStats } from '../../types/book'
 
 const stats: BookStats = {
@@ -50,15 +50,15 @@ describe('StatsView（統計）', () => {
   it('過去の年はグラフに今月を渡さない（12 か月すべて棒を出し、強調しない）', () => {
     const past = { ...stats, year: 2025, finished_in_year: 30 }
     const wrapper = mount(StatsView, { props: { stats: past, today } })
-    const chart = wrapper.findComponent(ReadMonthlyChart)
+    const chart = wrapper.findComponent(FinishedMonthlyChart)
     expect(chart.props('year')).toBe(2025)
     expect(chart.props('currentMonth')).toBeUndefined()
-    expect(wrapper.findComponent(ReadGenreChart).props('year')).toBe(2025)
+    expect(wrapper.findComponent(FinishedGenreChart).props('year')).toBe(2025)
     expect(wrapper.find('.year-count').text()).toBe('2025年の読了 30 冊')
     // 今年なら今月（10 月）を渡す
     expect(
       mount(StatsView, { props: { stats, today } })
-        .findComponent(ReadMonthlyChart)
+        .findComponent(FinishedMonthlyChart)
         .props('currentMonth'),
     ).toBe(10)
   })
@@ -70,9 +70,9 @@ describe('StatsView（統計）', () => {
   })
 })
 
-describe('ReadMonthlyChart（月ごとの読了冊数）', () => {
+describe('FinishedMonthlyChart（月ごとの読了冊数）', () => {
   const mountChart = () =>
-    mount(ReadMonthlyChart, {
+    mount(FinishedMonthlyChart, {
       props: { counts: stats.finished_by_month, year: 2026, currentMonth: 10 },
     })
 
@@ -96,7 +96,7 @@ describe('ReadMonthlyChart（月ごとの読了冊数）', () => {
   })
 
   it('今月を渡さない（過去の年）と、12 か月すべて冊数と棒を出し、強調しない', () => {
-    const wrapper = mount(ReadMonthlyChart, {
+    const wrapper = mount(FinishedMonthlyChart, {
       props: { counts: stats.finished_by_month, year: 2025 },
     })
     const months = wrapper.findAll('.month')
@@ -106,16 +106,16 @@ describe('ReadMonthlyChart（月ごとの読了冊数）', () => {
   })
 
   it('1 冊も無い年でも棒の高さは 0%（0 で割らない）', () => {
-    const wrapper = mount(ReadMonthlyChart, {
+    const wrapper = mount(FinishedMonthlyChart, {
       props: { counts: Array(12).fill(0), year: 2026, currentMonth: 1 },
     })
     expect(wrapper.findAll('.month')[0].find('.bar').attributes('style')).toContain('height: 0%')
   })
 })
 
-describe('ReadGenreChart（ジャンル別の読了冊数）', () => {
+describe('FinishedGenreChart（ジャンル別の読了冊数）', () => {
   const mountChart = () =>
-    mount(ReadGenreChart, { props: { counts: stats.finished_by_genre, year: 2026 } })
+    mount(FinishedGenreChart, { props: { counts: stats.finished_by_genre, year: 2026 } })
 
   it('見出しに年を出し、冊数の多い順に 6 ジャンルを並べる（同じ冊数ならいつものジャンル順。0 冊も出す）', () => {
     const wrapper = mountChart()
@@ -140,13 +140,13 @@ describe('ReadGenreChart（ジャンル別の読了冊数）', () => {
 
   it('統計画面に月ごとのグラフと一緒に出る', () => {
     const wrapper = mount(StatsView, { props: { stats, today } })
-    expect(wrapper.findComponent(ReadMonthlyChart).exists()).toBe(true)
-    expect(wrapper.findComponent(ReadGenreChart).exists()).toBe(true)
+    expect(wrapper.findComponent(FinishedMonthlyChart).exists()).toBe(true)
+    expect(wrapper.findComponent(FinishedGenreChart).exists()).toBe(true)
   })
 
   it('よく読んだ著者を、多い人の棒を 100% にした長さで並べ、読み上げ用に「名前 N冊」を付ける', () => {
     const wrapper = mount(StatsView, { props: { stats, today } })
-    const chart = wrapper.findComponent(ReadAuthorChart)
+    const chart = wrapper.findComponent(FinishedAuthorChart)
     expect(chart.find('.chart-title').text()).toBe('2026年 よく読んだ著者')
     const rows = chart.findAll('.row')
     expect(rows.map((r) => r.attributes('aria-label'))).toEqual(['夏目漱石 4冊', '森鴎外 2冊'])
@@ -157,7 +157,7 @@ describe('ReadGenreChart（ジャンル別の読了冊数）', () => {
   })
 
   it('著者のある読了本が無ければ「まだありません」', () => {
-    const chart = mount(ReadAuthorChart, { props: { authors: [], year: 2026 } })
+    const chart = mount(FinishedAuthorChart, { props: { authors: [], year: 2026 } })
     expect(chart.find('.empty').text()).toBe('まだありません')
     expect(chart.find('.rows').exists()).toBe(false)
   })

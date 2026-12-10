@@ -25,8 +25,8 @@
      （白文字とのコントラスト 4.5:1 以上：紫 5.86 / ピンク 5.03 / 緑 4.66） */
   --col-want-strong: #6554c0;
   --col-reading-strong: #d1246b;
-  --col-read-strong: #1f845a;
-  --col-read: #22a06b;
+  --col-finished-strong: #1f845a;
+  --col-finished: #22a06b;
 
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -78,7 +78,7 @@ h2 {
   resize: vertical;
 }
 
-/* ジャンル・雑誌のバッジ（ボードのカード BookCard.vue と読了一覧 ReadList.vue で共通） */
+/* ジャンル・雑誌のバッジ（ボードのカード BookCard.vue と読了一覧 FinishedList.vue で共通） */
 .genre-badge,
 .media-badge {
   font-size: 10px;

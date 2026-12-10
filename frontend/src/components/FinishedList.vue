@@ -2,7 +2,7 @@
 import { computed, useId } from 'vue'
 import type { Book, BookStats } from '../types/book'
 import { GENRE_LABELS, MEDIA_TYPE_LABELS } from '../types/book'
-import { READ_LIST_PAGE_SIZE } from '../composables/useKanbanColumns'
+import { FINISHED_LIST_PAGE_SIZE } from '../composables/useKanbanColumns'
 
 // 読了一覧（/finished）：読了本を 1 冊 1 行で左右 2 段に並べる。左の段から縦に埋めて右の段へ続け、各段の上に列の見出しを付ける。
 // 見出しの右（並び替え）は header-actions スロットに親が入れる。props・emit は KanbanColumn.vue にそろえている
@@ -34,7 +34,7 @@ const COLUMN_HEADINGS: readonly { label: string; align: 'left' | 'center' | 'rig
 // 左の段を LEFT_PANE_MIN 冊まで先に埋めてから右の段へ（本が少なくても横に並ばず、上から縦に増える）。
 // 一度に読み込む 50 冊までは左 25 冊・右に残り（50 冊で左右 25 冊ずつ）。「もっと見る」で 51 冊以上になったら
 // 前半を左、後半を右（100 冊で 50・50。左が 1 冊多いことがある）
-const LEFT_PANE_MIN = READ_LIST_PAGE_SIZE / 2
+const LEFT_PANE_MIN = FINISHED_LIST_PAGE_SIZE / 2
 const panes = computed(() => {
   const count = props.items.length
   const left = Math.max(Math.ceil(count / 2), Math.min(count, LEFT_PANE_MIN))
@@ -65,9 +65,9 @@ function durationText(days: number | null): string {
 </script>
 
 <template>
-  <section class="read-list" aria-labelledby="read-list-title">
+  <section class="finished-list" aria-labelledby="finished-list-title">
     <div class="list-header">
-      <h2 id="read-list-title" class="list-title">読了</h2>
+      <h2 id="finished-list-title" class="list-title">読了</h2>
       <span class="list-count">{{ total }}</span>
       <span v-if="stats" class="list-stats">
         今年 {{ stats.finished_this_year }} 冊・今月 {{ stats.finished_this_month }} 冊
@@ -154,12 +154,12 @@ function durationText(days: number | null): string {
 
 <style scoped>
 /* 外枠はボードの読了カラム（KanbanColumn.vue）と同じ灰色の地に緑の線 */
-.read-list {
+.finished-list {
   margin: 24px;
   background: #ebecf0;
   border-radius: 10px;
   padding: 10px 12px 12px;
-  border-top: 3px solid var(--col-read);
+  border-top: 3px solid var(--col-finished);
 }
 .list-header {
   display: flex;
@@ -176,7 +176,7 @@ function durationText(days: number | null): string {
   font-size: 12px;
   font-weight: 600;
   color: #fff;
-  background: var(--col-read-strong);
+  background: var(--col-finished-strong);
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -196,7 +196,7 @@ function durationText(days: number | null): string {
   /* 列の幅（タイトル｜著者｜ジャンル｜形態｜評価｜読了日｜日数）。見出しと行で共通にする。
      見出し（11px）と行（13px）で文字の大きさが違うので、文字の大きさで変わる em ではなく、
      どこでも同じ長さになる rem で書く（em だと見出しの列が狭くなり、見出しが値より右にずれる） */
-  --read-columns: minmax(0, 1fr) minmax(0, 5.75rem) minmax(0, 6.25rem) 2.25rem 3.75rem 4.75rem
+  --finished-columns: minmax(0, 1fr) minmax(0, 5.75rem) minmax(0, 6.25rem) 2.25rem 3.75rem 4.75rem
     2.5rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -208,11 +208,11 @@ function durationText(days: number | null): string {
   margin: 0;
   padding: 0;
 }
-/* 見出しと行で同じ列幅（--read-columns）にして、見出しの真下に値をそろえる */
+/* 見出しと行で同じ列幅（--finished-columns）にして、見出しの真下に値をそろえる */
 .row,
 .row-head {
   display: grid;
-  grid-template-columns: var(--read-columns);
+  grid-template-columns: var(--finished-columns);
   align-items: center;
   gap: 10px;
 }
@@ -303,7 +303,7 @@ function durationText(days: number | null): string {
   text-align: right;
 }
 .row-days {
-  color: var(--col-read-strong);
+  color: var(--col-finished-strong);
   font-weight: 600;
 }
 
@@ -329,7 +329,7 @@ function durationText(days: number | null): string {
 
 /* スマホ幅：1 段にして見出しを消し、1 冊を「タイトル」と「著者・ジャンル・雑誌・★・日付・日数」の 2 行にする */
 @media (max-width: 768px) {
-  .read-list {
+  .finished-list {
     margin: 16px;
   }
   .panes {
