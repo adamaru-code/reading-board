@@ -100,6 +100,11 @@ description: reading-board プロジェクトのコードレビュー / PR 前�
     - **直し方**：`bundle update brakeman --conservative`（ほかの gem は変えない。`Gemfile.lock` の 1 行だけ）を**別の Issue・PR で先にマージ**し、作業中のブランチに `git merge main` で取り込んで CI をやり直す（作業の PR に関係ない変更を混ぜない。#232）
   - 脆弱性の情報は日々更新される。CI で毎回実行し、見つかったら小さな PR で直す
     - **関係ない PR の CI が、新しく公開された脆弱性で落ちる**ことがある（2026-10-29、画面だけの PR #298 で bundler-audit が crass・net-ssh で失敗）。見分け方：`gh run view <run番号> --log-failed` に `Name:` `Version:` `Solution: update to …` が出る。直し方は Brakeman と同じ：その gem だけ `bundle update <gem> --conservative` を**別の Issue・PR**（#300）で先にマージ → 作業中のブランチに `git merge origin/main` → CI をやり直す。手元の Rails は起動し直すまで古い版のまま動く
+    - **手元では `bin/bundler-audit check --update` で確かめる**（弱点の一覧を最新にしてから調べる）。`bin/bundler-audit` だけだと手元の古い一覧で「No vulnerabilities found」と出て、CI（最新の一覧）では 5 つ見つかった（2026-12-10、PR #455）
+    - **弱点のある部品が複数あり、Dependabot の PR がそれぞれ単独ではほかの弱点で落ちるとき**は、部品ごとに分けず **1 つの Issue・PR にまとめて** `bundle update --conservative <部品1> <部品2> …` で直す（`Gemfile.lock` もぶつからない）。マージすると Dependabot が同じ中身の PR を自動で閉じ、残りだけで作り直す（2026-12-10、PR #455。rack・puma・websocket-driver・websocket-extensions・net-ssh と Ruby・Brakeman。#448・#449・#451・#452 が閉じ、#457 に作り直された）
+    - **Brakeman が Ruby 本体の弱点を警告したら**（`Check: Ruby2Shell` など。`File: .ruby-version`・`Message: Ruby 3.3.11 has a … vulnerability … Upgrade to Ruby 3.3.14 or later`）、Ruby の patch を上げる。Brakeman を新しくしたその日から main も含めてどの PR も落ちる（古い Brakeman のままだと `--ensure-latest` で落ちる）ので、作業中のブランチはコミットだけして先に直す
+      - 版を書いているのは 3 ファイル 5 か所：`backend/.ruby-version`・`backend/Dockerfile` の `ARG RUBY_VERSION`・`.github/workflows/ci.yml` の `ruby-version`（3 か所）。`git grep -n "<今の版>"` で漏れを確かめる（`Gemfile.lock` の `parser (3.3.11.1)` などは別物）。README・docs は「Ruby 3.3」とだけ書いているので直さない
+      - 手元は `mise install ruby@<新しい版>` → `cd backend && bundle install`。**`mise install` が configure の `checking for ruby...` で止まったら**（`ps -o etime=,%cpu=` で CPU 0% のまま。mise の shim が、まだ入っていない新しい版の Ruby を探して待ち続ける）、止めて今の Ruby を指定してやり直す：`RUBY_CONFIGURE_OPTS="--with-baseruby=$HOME/.local/share/mise/installs/ruby/<今の版>/bin/ruby" mise install ruby@<新しい版>`（2026-12-10、PR #455。止まっていると気づくまで 6 分かかった。数分たってもログが進まなければ疑う。ログは `ls -t $TMPDIR/ruby-build.*.log | head -1`）
     - **Rails 本体の弱点のときは**、Dependabot の PR もお知らせも来ないことがある（2026-11-05、Rails 8.1.4 の actionpack など 20 件以上・危険度「高い」を含む。GitHub のお知らせは 0 件のままだった）。Rails 本体は CLAUDE.md の決まりで**変更点を説明して相談**してから、`cd backend && bundle update rails --patch --conservative`（Rails の部品だけ。`Gemfile.lock` の Rails の行以外が変わっていないか `git diff` で見る）→ `bin/bundler-audit check --update` で 0 件。マージしたら手元で `bundle install` と Rails の起動し直し（動いている Rails は古い版のまま。PR #391）
     - **弱点のために部品を上げたら、直ったことだけでなく次も伝える**：残りの弱点（bundler-audit・`gh api repos/adamaru-code/reading-board/dependabot/alerts -q '[.[] | select(.state=="open")] | length'`）・ほかに変わった部品（`git diff Gemfile.lock`）・新しい版はあるが弱点ではない部品（`bundle outdated --only-explicit --strict`）。伝えなかったら「直し以外はどうなりましたか」と聞かれ、調べたら別のお知らせ（minimatch #21）が増えていた（2026-11-05）
 - [ ] テストが通る（`bin/rails test` または RSpec）
@@ -296,6 +301,7 @@ cd infra && terraform fmt -check && terraform validate
 - [ ] ブランチ命名が `<type>/<issue#>-<short-desc>` に従っている
 - [ ] コミットメッセージが Conventional Commits（`feat:` / `fix:` / `docs:` / `chore:` / `refactor:` / `test:`）+ 日本語本文。**`style:` など他の type は使わない**（整形だけのコミットも `chore:`）
 - [ ] PR 本文に `Closes #<issue#>` が含まれる
+- [ ] **PR 本文の件数（テスト何件・何ファイルなど）は、最後に流したコマンドの出力から写す**。見込みや前の結果に足し引きして書かない（2026-12-10、PR #458 で「テストを 1 つ足したから 208 件」と書いたが、実際は 207 件だった → `gh pr edit` で直した）
 - [ ] **マージ前に GitHub が `Closes` を認識しているか確かめる**（`gh pr view <PR番号> --json closingIssuesReferences -q '[.closingIssuesReferences[].number]'` が `[]` なら、マージ後に手動で閉じる前提）。マージ後は Issue が閉じたかも確かめ、`OPEN` のままなら手動で閉じる（CLAUDE.md §6。2026-09-30 から GitHub 全体の不具合で Closes のつながりが作られず、PR #222・#224・#226 で自動で閉じなかった）
 - [ ] **CI が `fail` でも、まず中身を見る**。ジョブが実行する機械を待ったまま（queued）取り消されると、テストを 1 つも流さずに `fail` と出る（2026-10-05、文章だけの PR #286 で Backend (Rails test) が 15 分 queued → cancelled）
   - 見分け方：`gh run view <run番号> --json jobs -q '.jobs[] | {name, conclusion, steps: (.steps | length)}'` で `conclusion` が `cancelled`・`steps` が `0`
@@ -364,7 +370,8 @@ CLAUDE.md「Dependabot の PR」の決まり（minor・patch は CI が通れば
 - Mac の `sed` で `sed: RE error: illegal byte sequence` と出たら、日本語などをバイトのまま読む **`LC_ALL=C`** を付ける（`LC_ALL=C sed -i '' '/AIza/d' ~/.zsh_history`）。zsh の履歴ファイルは日本語を独自の形で保存しているので、そのままでは読めない。止まったときはファイルは変わっていない（2026-10-15）
 - こちらのシェルの `grep` は shell function（`type grep` で分かる）で、日本語まじりのファイルを**読み飛ばして 0 件**と答えることがある。「無いこと」を数えるときは `/usr/bin/grep -a -c` を使い、あるはずの言葉（`cd ` など）も一緒に数えて、読めていることを確かめる（2026-10-15、履歴の鍵の確認）
 - Rails が環境変数（鍵など）を読めているかは、`ps eww` では確かめられない（Mac はほかのプロセスの環境変数を見せない。`PATH` も 0 件）。`cd backend && mise exec -- bin/rails runner 'puts ENV["GOOGLE_BOOKS_API_KEY"].present?'` で値を出さずに確かめ、必要なら 1 回だけ実際に問い合わせる（2026-10-15）
-- 削除（`rm`）を含むコマンドは許可されないことがある。ほかの処理とつなげず、分けて実行する（2026-11-01 にも、長いコマンドの途中に `rm -f` を入れて全体が許可されなかった。上書きで済むファイルは rm しない）。プロジェクトの外（`~/Downloads` など）のファイルを消すときは、ユーザーにお願いする
+- **名前などをまとめて置き換えるときは、sed・grep ではなく perl を使う**。Mac の `sed` は `\b`（単語の区切り）が効かず、何も置き換えずに終わる。`grep -P` も使えないことがある（`invalid option -- P`）。置き換えは `perl -pi -e 's/(?<![A-Za-z_\-])read(?![A-Za-z_\-])/finished/g'`、探すのは `perl -ne 'print "$ARGV:$.:$_" if /…/; close ARGV if eof'`。また **zsh は `$FILES` のような変数を空白で分けない**ので、`FILES=$(git ls-files …); perl -pi -e … $FILES` は 1 つの長い名前として渡って空振りする。ファイルの一覧は `git ls-files -z <場所> | xargs -0 perl -pi -e '…'` で渡す。置き換えたら毎回 `git diff --stat` で件数を見て、空振りしていないか確かめる（2026-12-10、#458・#460 で 2 回空振りした）
+- 削除（`rm`）を含むコマンドは許可されないことがある。ほかの処理とつなげず、分けて実行する（2026-11-01・2026-12-10 にも、長いコマンドの途中に `rm -f` を入れて全体が許可されなかった。上書きで済むファイルは rm しない）。プロジェクトの外（`~/Downloads` など）のファイルを消すときは、ユーザーにお願いする
 
 ## 関連
 
